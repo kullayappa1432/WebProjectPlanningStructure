@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Development Lifecycle — Complete Guide</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;1,9..144,300&display=swap');
+
+  :root {
+    --bg: #0b0f1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1f2d44;
+    --accent: #3b82f6;
+    --accent2: #8b5cf6;
+    --accent3: #06d6a0;
+    --accent4: #f59e0b;
+    --accent5: #ef4444;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --bright: #f8fafc;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 60px 24px;
+    position: relative;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(59,130,246,0.18) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 80%, rgba(139,92,246,0.12) 0%, transparent 60%);
+  }
+
+  .hero-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 24px;
+    border: 1px solid rgba(59,130,246,0.3);
+    padding: 6px 16px;
+    border-radius: 999px;
+  }
+
+  .hero h1 {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(42px, 7vw, 96px);
+    font-weight: 700;
+    line-height: 1.05;
+    color: var(--bright);
+    max-width: 900px;
+    margin-bottom: 24px;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .hero-sub {
+    font-size: 18px;
+    color: var(--muted);
+    max-width: 560px;
+    margin-bottom: 48px;
+  }
+
+  .phase-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    max-width: 800px;
+  }
+
+  .pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+  .pill:hover { border-color: var(--accent); color: var(--accent); background: rgba(59,130,246,0.08); }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 12px;
+    animation: bounce 2s infinite;
+  }
+  .scroll-hint svg { opacity: 0.5; }
+
+  @keyframes bounce {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(6px); }
+  }
+
+  /* ── SECTION BASE ── */
+  section {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 80px 24px;
+  }
+
+  .section-header {
+    margin-bottom: 48px;
+  }
+
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(28px, 4vw, 48px);
+    font-weight: 700;
+    color: var(--bright);
+    line-height: 1.15;
+  }
+
+  .section-desc {
+    font-size: 16px;
+    color: var(--muted);
+    max-width: 620px;
+    margin-top: 12px;
+  }
+
+  /* ── PHASE TIMELINE ── */
+  .timeline-wrap {
+    background: linear-gradient(135deg, #0b0f1a 0%, #111827 100%);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .phases-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2px;
+  }
+
+  .phase-card {
+    background: var(--surface);
+    padding: 32px 28px;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    transition: background 0.2s;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+  .phase-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--phase-color);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s;
+  }
+  .phase-card:hover::before { transform: scaleX(1); }
+  .phase-card:hover { background: var(--surface2); }
+
+  .phase-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--phase-color);
+    margin-bottom: 12px;
+    letter-spacing: 2px;
+  }
+
+  .phase-icon {
+    font-size: 28px;
+    margin-bottom: 12px;
+  }
+
+  .phase-card h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--bright);
+    margin-bottom: 8px;
+  }
+
+  .phase-card p {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+
+  .phase-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--muted);
+  }
+
+  /* ── PHASE DETAIL PANEL ── */
+  .detail-panel {
+    display: none;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 40px;
+    margin-top: 32px;
+    animation: slideIn 0.3s ease;
+  }
+  .detail-panel.active { display: block; }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+  }
+  @media (max-width: 700px) { .detail-grid { grid-template-columns: 1fr; } }
+
+  .detail-list h4 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--bright);
+    margin-bottom: 12px;
+    letter-spacing: 0.5px;
+  }
+
+  .detail-list ul { list-style: none; }
+  .detail-list li {
+    font-size: 14px;
+    color: var(--muted);
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .detail-list li::before {
+    content: '→';
+    color: var(--accent);
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+
+  /* ── TESTING SECTION ── */
+  .testing-hero {
+    background: linear-gradient(135deg, rgba(59,130,246,0.08) 0%, rgba(139,92,246,0.08) 100%);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 48px;
+    margin-bottom: 48px;
+    text-align: center;
+  }
+
+  .testing-pyramid {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    margin: 40px 0;
+  }
+
+  .pyramid-level {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: white;
+    cursor: pointer;
+    transition: transform 0.2s, filter 0.2s;
+    text-align: center;
+  }
+  .pyramid-level:hover { transform: scale(1.03); filter: brightness(1.2); }
+
+  /* ── TESTING CARDS ── */
+  .testing-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 32px;
+  }
+
+  .tab-btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    padding: 8px 16px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab-btn.active, .tab-btn:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+
+  .test-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+
+  .test-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .test-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+  .test-card-icon { font-size: 24px; margin-bottom: 10px; }
+  .test-card h4 { font-size: 15px; font-weight: 600; color: var(--bright); margin-bottom: 6px; }
+  .test-card p { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+  .test-card-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent3);
+    background: rgba(6,214,160,0.08);
+    padding: 4px 10px;
+    border-radius: 4px;
+    display: inline-block;
+  }
+
+  /* ── TOOLS TABLE ── */
+  .tools-section { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+  }
+
+  .tool-group { }
+  .tool-group-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent4);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tool-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    font-size: 14px;
+    color: var(--muted);
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+  }
+  .tool-item:last-child { border-bottom: none; }
+  .tool-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+
+  /* ── MODELS SECTION ── */
+  .models-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+  }
+
+  .model-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+  }
+
+  .model-badge {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+    font-weight: 600;
+  }
+  .badge-agile { background: rgba(6,214,160,0.15); color: var(--accent3); border: 1px solid rgba(6,214,160,0.3); }
+  .badge-traditional { background: rgba(59,130,246,0.15); color: var(--accent); border: 1px solid rgba(59,130,246,0.3); }
+  .badge-hybrid { background: rgba(245,158,11,0.15); color: var(--accent4); border: 1px solid rgba(245,158,11,0.3); }
+
+  .model-card h3 { font-size: 18px; font-weight: 600; color: var(--bright); margin-bottom: 8px; }
+  .model-card p { font-size: 14px; color: var(--muted); margin-bottom: 14px; }
+
+  .pros-cons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .pros h5, .cons h5 { font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+  .pros h5 { color: var(--accent3); }
+  .cons h5 { color: var(--accent5); }
+  .pros li, .cons li { font-size: 12px; color: var(--muted); list-style: none; padding: 2px 0; }
+  .pros li::before { content: '✓ '; color: var(--accent3); }
+  .cons li::before { content: '✗ '; color: var(--accent5); }
+
+  /* ── MAINTENANCE ── */
+  .maint-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+  }
+
+  .maint-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    border-left: 3px solid var(--accent);
+  }
+
+  .maint-card h4 { font-size: 15px; font-weight: 600; color: var(--bright); margin-bottom: 8px; }
+  .maint-card p { font-size: 13px; color: var(--muted); }
+
+  /* ── PROGRESS TRACKER ── */
+  .tracker-bar {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px;
+    margin-bottom: 48px;
+  }
+
+  .tracker-title { font-size: 14px; font-weight: 600; color: var(--bright); margin-bottom: 20px; }
+
+  .progress-steps {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    overflow-x: auto;
+    padding-bottom: 8px;
+  }
+
+  .ps {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    min-width: 90px;
+    cursor: pointer;
+  }
+
+  .ps-dot {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    transition: all 0.2s;
+  }
+  .ps:hover .ps-dot, .ps.active .ps-dot {
+    border-color: var(--accent);
+    background: rgba(59,130,246,0.15);
+    box-shadow: 0 0 0 4px rgba(59,130,246,0.1);
+  }
+
+  .ps-label {
+    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.3;
+    letter-spacing: 0.5px;
+  }
+  .ps.active .ps-label { color: var(--accent); }
+
+  .ps-line {
+    flex: 1;
+    height: 2px;
+    background: var(--border);
+    min-width: 20px;
+    margin-bottom: 28px;
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 40px 24px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* ── MISC ── */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 0 24px;
+  }
+
+  .glow-text { color: var(--accent); }
+
+  .hidden { display: none; }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+
+  @media (max-width: 600px) {
+    section { padding: 48px 16px; }
+    .detail-panel { padding: 24px 16px; }
+    .testing-hero { padding: 28px 20px; }
+    .tracker-bar { padding: 20px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">Complete Software Engineering Guide</div>
+  <h1>From <em>Idea</em> to<br>Maintenance</h1>
+  <p class="hero-sub">Every phase, every testing method, every tool — the full lifecycle of building and sustaining great software.</p>
+  <div class="phase-pills">
+    <a class="pill" href="#planning">Planning</a>
+    <a class="pill" href="#requirements">Requirements</a>
+    <a class="pill" href="#design">Design</a>
+    <a class="pill" href="#development">Development</a>
+    <a class="pill" href="#testing">Testing</a>
+    <a class="pill" href="#deployment">Deployment</a>
+    <a class="pill" href="#maintenance">Maintenance</a>
+    <a class="pill" href="#models">Dev Models</a>
+    <a class="pill" href="#tools">Tools</a>
+  </div>
+  <div class="scroll-hint">
+    <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+    scroll to explore
+  </div>
+</div>
+
+<!-- LIFECYCLE OVERVIEW -->
+<section id="planning">
+  <div class="section-header">
+    <div class="section-label">01 — Phases</div>
+    <div class="section-title">The Full Development Lifecycle</div>
+    <p class="section-desc">Click any phase to expand detailed activities, deliverables, and roles involved.</p>
+  </div>
+
+  <!-- Visual Progress Steps -->
+  <div class="tracker-bar">
+    <div class="tracker-title">Project Lifecycle at a Glance</div>
+    <div class="progress-steps">
+      <div class="ps active" onclick="togglePhase(0)">
+        <div class="ps-dot">💡</div>
+        <div class="ps-label">Planning</div>
+      </div>
+      <div class="ps-line"></div>
+      <div class="ps" onclick="togglePhase(1)">
+        <div class="ps-dot">📋</div>
+        <div class="ps-label">Require­ments</div>
+      </div>
+      <div class="ps-line"></div>
+      <div class="ps" onclick="togglePhase(2)">
+        <div class="ps-dot">🎨</div>
+        <div class="ps-label">Design</div>
+      </div>
+      <div class="ps-line"></div>
+      <div class="ps" onclick="togglePhase(3)">
+        <div class="ps-dot">💻</div>
+        <div class="ps-label">Develop</div>
+      </div>
+      <div class="ps-line"></div>
+      <div class="ps" onclick="togglePhase(4)">
+        <div class="ps-dot">🧪</div>
+        <div class="ps-label">Testing</div>
+      </div>
+      <div class="ps-line"></div>
+      <div class="ps" onclick="togglePhase(5)">
+        <div class="ps-dot">🚀</div>
+        <div class="ps-label">Deploy</div>
+      </div>
+      <div class="ps-line"></div>
+      <div class="ps" onclick="togglePhase(6)">
+        <div class="ps-dot">🔧</div>
+        <div class="ps-label">Maintain</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="timeline-wrap">
+  <div class="phases-grid" id="phases-grid">
+
+    <div class="phase-card" style="--phase-color:#3b82f6" onclick="expandPhase(0, this)">
+      <div class="phase-num">PHASE 01</div>
+      <div class="phase-icon">💡</div>
+      <h3>Planning & Initiation</h3>
+      <p>Define the project scope, feasibility, risks, timeline, budget, and team structure before writing a single line of code.</p>
+      <div class="phase-tags">
+        <span class="tag">Feasibility Study</span>
+        <span class="tag">Risk Analysis</span>
+        <span class="tag">Project Charter</span>
+        <span class="tag">Stakeholder ID</span>
+      </div>
+    </div>
+
+    <div class="phase-card" style="--phase-color:#8b5cf6" onclick="expandPhase(1, this)" id="requirements">
+      <div class="phase-num">PHASE 02</div>
+      <div class="phase-icon">📋</div>
+      <h3>Requirements Analysis</h3>
+      <p>Gather, document, and validate what the system must do — functional, non-functional, and business requirements.</p>
+      <div class="phase-tags">
+        <span class="tag">BRD</span>
+        <span class="tag">SRS Document</span>
+        <span class="tag">User Stories</span>
+        <span class="tag">Use Cases</span>
+      </div>
+    </div>
+
+    <div class="phase-card" style="--phase-color:#06d6a0" onclick="expandPhase(2, this)" id="design">
+      <div class="phase-num">PHASE 03</div>
+      <div class="phase-icon">🎨</div>
+      <h3>System Design</h3>
+      <p>Translate requirements into architecture: system design, database design, UI/UX wireframes, API contracts, and tech stack decisions.</p>
+      <div class="phase-tags">
+        <span class="tag">HLD</span>
+        <span class="tag">LLD</span>
+        <span class="tag">ER Diagrams</span>
+        <span class="tag">Wireframes</span>
+      </div>
+    </div>
+
+    <div class="phase-card" style="--phase-color:#f59e0b" onclick="expandPhase(3, this)" id="development">
+      <div class="phase-num">PHASE 04</div>
+      <div class="phase-icon">💻</div>
+      <h3>Development & Coding</h3>
+      <p>Build the actual software using chosen languages, frameworks, and best practices — with version control, code reviews, and CI pipelines.</p>
+      <div class="phase-tags">
+        <span class="tag">Source Control</span>
+        <span class="tag">Code Review</span>
+        <span class="tag">CI Pipeline</span>
+        <span class="tag">Sprints</span>
+      </div>
+    </div>
+
+    <div class="phase-card" style="--phase-color:#ef4444" onclick="expandPhase(4, this)" id="testing">
+      <div class="phase-num">PHASE 05</div>
+      <div class="phase-icon">🧪</div>
+      <h3>Testing & QA</h3>
+      <p>Verify correctness, performance, security, and usability through multiple layers of structured testing before release.</p>
+      <div class="phase-tags">
+        <span class="tag">Unit Tests</span>
+        <span class="tag">Integration</span>
+        <span class="tag">UAT</span>
+        <span class="tag">Performance</span>
+      </div>
+    </div>
+
+    <div class="phase-card" style="--phase-color:#06b6d4" onclick="expandPhase(5, this)" id="deployment">
+      <div class="phase-num">PHASE 06</div>
+      <div class="phase-icon">🚀</div>
+      <h3>Deployment & Release</h3>
+      <p>Ship to production using deployment strategies — blue-green, canary, or rolling — with monitoring, rollback plans, and release notes.</p>
+      <div class="phase-tags">
+        <span class="tag">CD Pipeline</span>
+        <span class="tag">Canary</span>
+        <span class="tag">Blue-Green</span>
+        <span class="tag">Monitoring</span>
+      </div>
+    </div>
+
+    <div class="phase-card" style="--phase-color:#a855f7" onclick="expandPhase(6, this)" id="maintenance">
+      <div class="phase-num">PHASE 07</div>
+      <div class="phase-icon">🔧</div>
+      <h3>Maintenance & Evolution</h3>
+      <p>Keep the product alive: bug fixes, performance tuning, security patches, new features, and technical debt management.</p>
+      <div class="phase-tags">
+        <span class="tag">Bug Fixes</span>
+        <span class="tag">Patches</span>
+        <span class="tag">Refactoring</span>
+        <span class="tag">Monitoring</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Detail Panel -->
+  <div style="padding: 0 2px 2px;">
+    <div class="detail-panel" id="detail-panel"></div>
+  </div>
+</div>
+
+<!-- ── TESTING SECTION ── -->
+<section>
+  <div class="section-header">
+    <div class="section-label">02 — Testing</div>
+    <div class="section-title">All Testing Methods Explained</div>
+    <p class="section-desc">From unit tests to chaos engineering — every type of testing your project needs.</p>
+  </div>
+
+  <div class="testing-hero">
+    <div style="font-size:14px; color:var(--muted); margin-bottom:16px;">The Testing Pyramid — more tests at the bottom, fewer at the top</div>
+    <div class="testing-pyramid">
+      <div class="pyramid-level" style="width:160px; background: linear-gradient(135deg,#ef4444,#dc2626);">🔍 E2E Tests</div>
+      <div class="pyramid-level" style="width:240px; background: linear-gradient(135deg,#f59e0b,#d97706);">🔗 Integration Tests</div>
+      <div class="pyramid-level" style="width:340px; background: linear-gradient(135deg,#3b82f6,#2563eb);">⚙️ Unit Tests</div>
+      <div class="pyramid-level" style="width:440px; background: linear-gradient(135deg,#06d6a0,#059669);">📐 Static Analysis & Code Review</div>
+    </div>
+    <div style="font-size:12px; color:var(--muted);">The wider the layer, the more tests you should write at that level</div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="testing-tabs">
+    <button class="tab-btn active" onclick="showTab('functional')">Functional</button>
+    <button class="tab-btn" onclick="showTab('nonfunctional')">Non-Functional</button>
+    <button class="tab-btn" onclick="showTab('structural')">Structural</button>
+    <button class="tab-btn" onclick="showTab('specialized')">Specialized</button>
+  </div>
+
+  <!-- Functional -->
+  <div class="tab-content active" id="tab-functional">
+    <div class="test-card">
+      <div class="test-card-icon">⚙️</div>
+      <h4>Unit Testing</h4>
+      <p>Test individual functions, methods, or components in isolation. The fastest and most granular test layer.</p>
+      <span class="test-card-meta">Jest · JUnit · PyTest · Mocha</span>
+    </div>
+    <div class="test-card">
+      <div class="test-card-icon">🔗</div>
+      <h4>Integration Testing</h4>
+      <p>Test how multiple modules or services work together — API integrations, DB connections, third-party services.</p>
+      <span class="test-card-meta">Postman · RestAssured · Supertest</span>
+    </div>
+    <div class="test-card">
+      <div class="test-card-icon">🖥️</div>
+      <h4>System Testing</h4>
+      <p>Test the complete, integrated system against the original requirements and specifications.</p>
+      <span class="test-card-meta">Selenium · Cypress · Playwright</span>
+    </div>
+    <div class="test-card">
+      <div class="test-card-icon">✅</div>
+      <h4>Acceptance Testing (UAT)</h4>
+      <p>End-users or clients verify the system meets business needs before go-live. Final gate before release.</p>
+      <span class="test-card-meta">TestRail · Cucumber · Manual</span>
+    </div>
+    <div class="test-card">
+      <div class="test-card-icon">🔄</div>
+      <h4>Regression Testing</h4>
+      <p>Re-run existing tests after changes to ensure new code hasn't broken existing functionality.</p>
+      <span class="test-card-meta">Selenium · Jenkins · TestNG</span>
+    </div>
+    <div class="test-card">
+      <div class="test-card-icon">💨</div>
+      <h4>Smoke Testing</h4>
+      <p>A shallow first check — verify the most critical paths work before deeper testing begins.</p>
+      <span class="test-card-meta">Cypress · Postman · Custom Scripts</span>
+    </div>
+    <div class="test-card">
+      <div class="test-card-icon">🔐</div>
+      <h4>Sanity Testing</h4>
+      <p>Quick narrow tests focused on a specific functionality after a bug fix or minor change.</p>
+      <span class="test-card-meta">Manual · Automated Scripts</span>
+    </div>
+    <div class="test-card">
+      <div class="test-card-icon">🌐</div>
+      <h4>End-to-End (E2E) Testing</h4>
+      <p>Simulate real user workflows from start to finish across the entire system stack.</p>
+      <span class="test-card-meta">Playwright · Cypress · Selenium</span>
+    </div>
+  </div>
+
+  <!-- Non-Functional -->
+  <div class="tab-content" id="tab-nonfunctional">
+    <div class="test-card">
+      <div class="test-card-icon">⚡</div>
+      <h4>Performance Testing</h4>
+      <p>Measure response times, throughput, and resource usage under normal and expected load conditions.</p>
+      <span class="test-card-meta">JMeter · Gatling · k6</span>
+    </div>
+    <div class="test-card">
+      <div class="test-card-icon">🏋️</div>
+      <h4>Load Testing</h4>
+      <p>Test behavior under expected peak user loads to ensure the system handles real-world traffic.</p>
+      <span class="test-card-meta">k6 · Locust · JMeter</span>
+    </div>
+    <div class="test-card">
+      <div class="test-card-icon">💥</div>
+      <h4>Stress Testing</h4>
+      <p>Push the system beyond its limits to find breaking points and understand failure modes.</p>
+      <span class="test-card-meta">Locust · BlazeMeter · Artillery</span>
+    </div>
+    <div class="test-card">
+      <div class="test-card-icon">📈</div>
+      <h4>Scalability Testing</h4>
+      <p>Verify the system scales up/down correctly when load increases or infrastructure changes.</p>
+      <span class="test-card-meta">k6 · AWS Load Testing · Gatling</span>
+    </div>
+    <div class="test-card">
+      <div class="test-card-icon">🔒</div>
+      <h4>Security Testing</h4>
+      <p>Identify vulnerabilities: SQL injection, XSS, auth flaws, CSRF, data exposure, and more.</p>
+      <span class="test-card-meta">OWASP ZAP · Burp Suite · SonarQube</span>
+    </div>
+    <div class="test-card">
+      <div class="test-card-icon">🎯</div>
+      <h4>Usability Testing</h4>
+      <p>Real users interact with the system to identify UX issues, friction points, and confusion.</p>
+      <span class="test-card-meta">UserTesting · Hotjar · Maze</span>
+    </div>
+    <div class="test-card">
+      <div class="test-card-icon">♿</div>
+      <h4>Accessibility Testing</h4>
+      <p>Ensure the application works for users with disabilities. Verify WCAG 2.1 compliance.</p>
+      <span class="test-card-meta">axe · WAVE · Lighthouse</span>
+    </div>
+    <div class="test-card">
+      <div class="test-card-icon">🌍</div>
+      <h4>Compatibility Testing</h4>
+      <p>Verify the app works across browsers, devices, OSes, screen sizes, and network conditions.</p>
+      <span class="test-card-meta">BrowserStack · LambdaTest · Sauce Labs</span>
+    </div>
+  </div>
+
+  <!-- Structural -->
+  <div class="tab-content" id="tab-structural">
+    <div class="test-card">
+      <div class="test-card-icon">⬜</div>
+      <h4>White Box Testing</h4>
+      <p>Test internal code structure and logic. Testers know the source code and test every path.</p>
+      <span class="test-card-meta">JUnit · Jest · Coverage Tools</span>
+    </div>
+    <div class="test-card">
+      <div class="test-card-icon">⬛</div>
+      <h4>Black Box Testing</h4>
+      <p>Test without knowledge of internals — only inputs and outputs. Focus on user-facing behavior.</p>
+      <span class="test-card-meta">Selenium · Postman · Manual QA</span>
+    </div>
+    <div class="test-card">
+      <div class="test-card-icon">🩶</div>
+      <h4>Grey Box Testing</h4>
+      <p>Partial knowledge of internals — combine black and white box for more targeted tests.</p>
+      <span class="test-card-meta">Hybrid Approach</span>
+    </div>
+    <div class="test-card">
+      <div class="test-card-icon">📊</div>
+      <h4>Code Coverage Analysis</h4>
+      <p>Measure what percentage of code is exercised by tests. Target 80%+ for critical paths.</p>
+      <span class="test-card-meta">Istanbul · Jacoco · Coverage.py</span>
+    </div>
+    <div class="test-card">
+      <div class="test-card-icon">🧬</div>
+      <h4>Mutation Testing</h4>
+      <p>Introduce intentional bugs ("mutants") to verify tests actually detect code defects.</p>
+      <span class="test-card-meta">Stryker · PIT · MutPy</span>
+    </div>
+    <div class="test-card">
+      <div class="test-card-icon">🔍</div>
+      <h4>Static Code Analysis</h4>
+      <p>Analyze source code without executing it to find bugs, code smells, and security issues.</p>
+      <span class="test-card-meta">SonarQube · ESLint · Pylint</span>
+    </div>
+  </div>
+
+  <!-- Specialized -->
+  <div class="tab-content" id="tab-specialized">
+    <div class="test-card">
+      <div class="test-card-icon">🌀</div>
+      <h4>Chaos Engineering</h4>
+      <p>Deliberately inject failures (kill pods, drop network, corrupt data) to test system resilience.</p>
+      <span class="test-card-meta">Chaos Monkey · Gremlin · LitmusChaos</span>
+    </div>
+    <div class="test-card">
+      <div class="test-card-icon">📱</div>
+      <h4>Mobile Testing</h4>
+      <p>Test on real devices and emulators for iOS/Android — gestures, orientation, battery, network.</p>
+      <span class="test-card-meta">Appium · XCUITest · Espresso</span>
+    </div>
+    <div class="test-card">
+      <div class="test-card-icon">🤖</div>
+      <h4>API Testing</h4>
+      <p>Test API endpoints for correctness, reliability, performance, and security independently of UI.</p>
+      <span class="test-card-meta">Postman · REST Assured · Pact</span>
+    </div>
+    <div class="test-card">
+      <div class="test-card-icon">📜</div>
+      <h4>Contract Testing</h4>
+      <p>Verify API contracts between microservices — consumer-driven testing to prevent breaking changes.</p>
+      <span class="test-card-meta">Pact · Spring Cloud Contract</span>
+    </div>
+    <div class="test-card">
+      <div class="test-card-icon">🔁</div>
+      <h4>A/B Testing</h4>
+      <p>Compare two versions of a feature with real users to determine which performs better.</p>
+      <span class="test-card-meta">Optimizely · LaunchDarkly · GrowthBook</span>
+    </div>
+    <div class="test-card">
+      <div class="test-card-icon">🔐</div>
+      <h4>Penetration Testing</h4>
+      <p>Simulate real-world attacks by ethical hackers to find exploitable security vulnerabilities.</p>
+      <span class="test-card-meta">Metasploit · Kali Linux · Burp Suite</span>
+    </div>
+    <div class="test-card">
+      <div class="test-card-icon">🧠</div>
+      <h4>Exploratory Testing</h4>
+      <p>Unscripted testing where testers explore the app freely to find unexpected bugs and edge cases.</p>
+      <span class="test-card-meta">Manual · Session-based</span>
+    </div>
+    <div class="test-card">
+      <div class="test-card-icon">🕰️</div>
+      <h4>Volume / Soak Testing</h4>
+      <p>Run the system under sustained load for extended periods to detect memory leaks and degradation.</p>
+      <span class="test-card-meta">JMeter · Gatling · k6</span>
+    </div>
+  </div>
+</section>
+
+<!-- ── DEVELOPMENT MODELS ── -->
+<div class="tools-section">
+<section id="models">
+  <div class="section-header">
+    <div class="section-label">03 — Models</div>
+    <div class="section-title">Development Methodologies</div>
+    <p class="section-desc">Choose the right process model for your team size, requirements clarity, and delivery speed.</p>
+  </div>
+
+  <div class="models-grid">
+    <div class="model-card">
+      <span class="model-badge badge-traditional">TRADITIONAL</span>
+      <h3>Waterfall</h3>
+      <p>Sequential phases: each must complete before the next starts. Best for fixed-scope, well-defined projects.</p>
+      <div class="pros-cons">
+        <div class="pros"><h5>Pros</h5><ul><li>Clear structure</li><li>Easy to manage</li><li>Full documentation</li></ul></div>
+        <div class="cons"><h5>Cons</h5><ul><li>Inflexible</li><li>Late feedback</li><li>High risk</li></ul></div>
+      </div>
+    </div>
+    <div class="model-card">
+      <span class="model-badge badge-agile">AGILE</span>
+      <h3>Scrum</h3>
+      <p>Iterative 2-week sprints with daily standups, sprint reviews, and retrospectives. Highly adaptive.</p>
+      <div class="pros-cons">
+        <div class="pros"><h5>Pros</h5><ul><li>Rapid delivery</li><li>Flexible scope</li><li>Team-driven</li></ul></div>
+        <div class="cons"><h5>Cons</h5><ul><li>Scope creep risk</li><li>Needs discipline</li><li>Heavy meetings</li></ul></div>
+      </div>
+    </div>
+    <div class="model-card">
+      <span class="model-badge badge-agile">AGILE</span>
+      <h3>Kanban</h3>
+      <p>Continuous flow with WIP limits and visual boards. No fixed sprints — tasks move when ready.</p>
+      <div class="pros-cons">
+        <div class="pros"><h5>Pros</h5><ul><li>Continuous flow</li><li>Visual clarity</li><li>No sprints</li></ul></div>
+        <div class="cons"><h5>Cons</h5><ul><li>Hard to plan</li><li>No timeboxes</li><li>Priority drift</li></ul></div>
+      </div>
+    </div>
+    <div class="model-card">
+      <span class="model-badge badge-hybrid">HYBRID</span>
+      <h3>V-Model</h3>
+      <p>Each development phase has a corresponding test phase. Testing is planned in parallel with development.</p>
+      <div class="pros-cons">
+        <div class="pros"><h5>Pros</h5><ul><li>Early test planning</li><li>Clear structure</li><li>Quality focus</li></ul></div>
+        <div class="cons"><h5>Cons</h5><ul><li>Rigid</li><li>Late feedback</li><li>Costly changes</li></ul></div>
+      </div>
+    </div>
+    <div class="model-card">
+      <span class="model-badge badge-traditional">ITERATIVE</span>
+      <h3>Spiral Model</h3>
+      <p>Risk-driven iterative model. Each cycle includes planning, risk analysis, engineering, and evaluation.</p>
+      <div class="pros-cons">
+        <div class="pros"><h5>Pros</h5><ul><li>Risk-focused</li><li>Flexible</li><li>Early prototypes</li></ul></div>
+        <div class="cons"><h5>Cons</h5><ul><li>Complex</li><li>Costly</li><li>Risk expertise needed</li></ul></div>
+      </div>
+    </div>
+    <div class="model-card">
+      <span class="model-badge badge-agile">MODERN</span>
+      <h3>DevOps / CI-CD</h3>
+      <p>Merge development and operations. Continuous integration, delivery, and deployment at high velocity.</p>
+      <div class="pros-cons">
+        <div class="pros"><h5>Pros</h5><ul><li>Fast releases</li><li>Automation</li><li>Reliability</li></ul></div>
+        <div class="cons"><h5>Cons</h5><ul><li>Culture shift</li><li>Tooling cost</li><li>Security gaps</li></ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- ── TOOLS ── -->
+<section id="tools">
+  <div class="section-header">
+    <div class="section-label">04 — Tools</div>
+    <div class="section-title">Tools for Every Phase</div>
+    <p class="section-desc">The essential toolkit across planning, development, testing, and operations.</p>
+  </div>
+
+  <div class="tools-grid">
+    <div class="tool-group">
+      <div class="tool-group-title">📋 Project Management</div>
+      <div class="tool-item"><span class="tool-dot"></span>Jira</div>
+      <div class="tool-item"><span class="tool-dot"></span>Trello</div>
+      <div class="tool-item"><span class="tool-dot"></span>Asana</div>
+      <div class="tool-item"><span class="tool-dot"></span>Linear</div>
+      <div class="tool-item"><span class="tool-dot"></span>Notion</div>
+      <div class="tool-item"><span class="tool-dot"></span>Monday.com</div>
+    </div>
+    <div class="tool-group">
+      <div class="tool-group-title">💻 Version Control</div>
+      <div class="tool-item"><span class="tool-dot"></span>Git</div>
+      <div class="tool-item"><span class="tool-dot"></span>GitHub</div>
+      <div class="tool-item"><span class="tool-dot"></span>GitLab</div>
+      <div class="tool-item"><span class="tool-dot"></span>Bitbucket</div>
+      <div class="tool-item"><span class="tool-dot"></span>Azure DevOps</div>
+    </div>
+    <div class="tool-group">
+      <div class="tool-group-title">🎨 Design & Prototype</div>
+      <div class="tool-item"><span class="tool-dot"></span>Figma</div>
+      <div class="tool-item"><span class="tool-dot"></span>Adobe XD</div>
+      <div class="tool-item"><span class="tool-dot"></span>Sketch</div>
+      <div class="tool-item"><span class="tool-dot"></span>InVision</div>
+      <div class="tool-item"><span class="tool-dot"></span>Zeplin</div>
+    </div>
+    <div class="tool-group">
+      <div class="tool-group-title">🧪 Testing</div>
+      <div class="tool-item"><span class="tool-dot"></span>Jest / Vitest</div>
+      <div class="tool-item"><span class="tool-dot"></span>Cypress / Playwright</div>
+      <div class="tool-item"><span class="tool-dot"></span>Selenium</div>
+      <div class="tool-item"><span class="tool-dot"></span>Postman</div>
+      <div class="tool-item"><span class="tool-dot"></span>JMeter / k6</div>
+      <div class="tool-item"><span class="tool-dot"></span>SonarQube</div>
+    </div>
+    <div class="tool-group">
+      <div class="tool-group-title">🚀 CI/CD</div>
+      <div class="tool-item"><span class="tool-dot"></span>GitHub Actions</div>
+      <div class="tool-item"><span class="tool-dot"></span>Jenkins</div>
+      <div class="tool-item"><span class="tool-dot"></span>CircleCI</div>
+      <div class="tool-item"><span class="tool-dot"></span>GitLab CI</div>
+      <div class="tool-item"><span class="tool-dot"></span>ArgoCD</div>
+    </div>
+    <div class="tool-group">
+      <div class="tool-group-title">☁️ Cloud & Infra</div>
+      <div class="tool-item"><span class="tool-dot"></span>AWS</div>
+      <div class="tool-item"><span class="tool-dot"></span>Azure</div>
+      <div class="tool-item"><span class="tool-dot"></span>Google Cloud</div>
+      <div class="tool-item"><span class="tool-dot"></span>Docker / Kubernetes</div>
+      <div class="tool-item"><span class="tool-dot"></span>Terraform</div>
+    </div>
+    <div class="tool-group">
+      <div class="tool-group-title">📊 Monitoring</div>
+      <div class="tool-item"><span class="tool-dot"></span>Datadog</div>
+      <div class="tool-item"><span class="tool-dot"></span>Grafana + Prometheus</div>
+      <div class="tool-item"><span class="tool-dot"></span>Sentry</div>
+      <div class="tool-item"><span class="tool-dot"></span>New Relic</div>
+      <div class="tool-item"><span class="tool-dot"></span>PagerDuty</div>
+    </div>
+    <div class="tool-group">
+      <div class="tool-group-title">💬 Collaboration</div>
+      <div class="tool-item"><span class="tool-dot"></span>Slack</div>
+      <div class="tool-item"><span class="tool-dot"></span>Microsoft Teams</div>
+      <div class="tool-item"><span class="tool-dot"></span>Confluence</div>
+      <div class="tool-item"><span class="tool-dot"></span>Loom</div>
+      <div class="tool-item"><span class="tool-dot"></span>Miro</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── MAINTENANCE ── -->
+<div class="tools-section">
+<section>
+  <div class="section-header">
+    <div class="section-label">05 — Maintenance</div>
+    <div class="section-title">Post-Release Maintenance Types</div>
+    <p class="section-desc">Software never stops evolving. Maintenance is as important as initial development.</p>
+  </div>
+
+  <div class="maint-grid">
+    <div class="maint-card" style="border-left-color: #ef4444">
+      <h4>🚨 Corrective Maintenance</h4>
+      <p>Fix bugs, errors, and defects discovered after deployment. Urgent patches for production issues.</p>
+    </div>
+    <div class="maint-card" style="border-left-color: #f59e0b">
+      <h4>🛡️ Adaptive Maintenance</h4>
+      <p>Modify the system to work with new environments — OS upgrades, cloud migrations, API changes.</p>
+    </div>
+    <div class="maint-card" style="border-left-color: #3b82f6">
+      <h4>✨ Perfective Maintenance</h4>
+      <p>Enhance performance, add features, or improve UX based on user feedback and evolving needs.</p>
+    </div>
+    <div class="maint-card" style="border-left-color: #06d6a0">
+      <h4>🧹 Preventive Maintenance</h4>
+      <p>Refactoring, technical debt reduction, documentation updates, and security hardening.</p>
+    </div>
+    <div class="maint-card" style="border-left-color: #8b5cf6">
+      <h4>📈 Performance Tuning</h4>
+      <p>Optimize slow queries, reduce latency, improve caching strategies, right-size infrastructure.</p>
+    </div>
+    <div class="maint-card" style="border-left-color: #06b6d4">
+      <h4>🔒 Security Patching</h4>
+      <p>Apply CVE patches, rotate secrets, audit dependencies, respond to vulnerability disclosures.</p>
+    </div>
+    <div class="maint-card" style="border-left-color: #a855f7">
+      <h4>📊 Monitoring & Alerting</h4>
+      <p>Track uptime, error rates, latency, and user metrics. React to anomalies before users notice.</p>
+    </div>
+    <div class="maint-card" style="border-left-color: #ec4899">
+      <h4>💾 Backup & Disaster Recovery</h4>
+      <p>Regular backups, tested DR plans, RTO/RPO targets, and runbook documentation.</p>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- ── FOOTER ── -->
+<div class="footer">
+  <p>Project Development Lifecycle — Complete Reference Guide</p>
+  <p style="margin-top:8px; font-size:11px;">Planning → Requirements → Design → Development → Testing → Deployment → Maintenance</p>
+</div>
+
+<script>
+// Phase detail data
+const phaseDetails = [
+  {
+    title: "Planning & Initiation",
+    color: "#3b82f6",
+    activities: ["Define project vision and goals","Feasibility study (technical, financial, legal)","Risk identification and mitigation plan","Timeline & milestone planning","Budget estimation","Team structure & resource allocation","Stakeholder identification","Project charter creation"],
+    deliverables: ["Project Charter","Risk Register","Feasibility Report","Project Plan","Stakeholder Matrix","Communication Plan"]
+  },
+  {
+    title: "Requirements Analysis",
+    color: "#8b5cf6",
+    activities: ["Stakeholder interviews & workshops","Functional requirements gathering","Non-functional requirements (performance, security)","Business rules documentation","User story creation","Use case modeling","Requirements prioritization (MoSCoW)","Requirements review & sign-off"],
+    deliverables: ["Business Requirements Document (BRD)","Software Requirements Specification (SRS)","User Stories & Acceptance Criteria","Use Case Diagrams","Data Flow Diagrams","Requirements Traceability Matrix"]
+  },
+  {
+    title: "System Design",
+    color: "#06d6a0",
+    activities: ["High-level system architecture","Technology stack selection","Database schema design","API contract design (OpenAPI/Swagger)","UI/UX wireframing & prototyping","Security architecture planning","Infrastructure design","Low-level detailed design"],
+    deliverables: ["HLD Document (High Level Design)","LLD Document (Low Level Design)","ER Diagrams","UI Wireframes & Mockups","API Specification","Architecture Diagrams","Data Dictionary"]
+  },
+  {
+    title: "Development & Coding",
+    color: "#f59e0b",
+    activities: ["Environment setup (dev/staging/prod)","Sprint planning & task breakdown","Frontend & backend development","Version control with Git branching","Code reviews via pull requests","CI pipeline integration","Unit test writing alongside code","Documentation of code & APIs"],
+    deliverables: ["Source Code in VCS","Unit Tests","API Documentation","Code Review Records","Build Artifacts","Developer Documentation","Sprint Demo"]
+  },
+  {
+    title: "Testing & QA",
+    color: "#ef4444",
+    activities: ["Test plan & test case creation","Unit & integration testing","System & regression testing","Performance & load testing","Security vulnerability testing","User acceptance testing (UAT)","Bug tracking & re-testing","Test completion report"],
+    deliverables: ["Test Plan","Test Cases & Test Scripts","Bug Reports","Test Execution Reports","Performance Test Results","Security Audit Report","UAT Sign-off Document"]
+  },
+  {
+    title: "Deployment & Release",
+    color: "#06b6d4",
+    activities: ["Production environment prep","Deployment pipeline configuration","Deployment strategy selection (blue-green / canary)","Database migrations","Post-deployment smoke testing","Monitoring & alerting setup","Rollback plan preparation","Release notes & user communication"],
+    deliverables: ["Deployment Plan","Release Notes","Runbook / Operations Manual","Monitoring Dashboards","Rollback Procedure","Post-Deployment Test Report","Change Advisory Board Approval"]
+  },
+  {
+    title: "Maintenance & Evolution",
+    color: "#a855f7",
+    activities: ["Monitor system health & uptime","Respond to production incidents","Bug triage and patch releases","Performance optimization cycles","Security patch management","Feature requests & enhancements","Technical debt reduction","Capacity planning & scaling"],
+    deliverables: ["Incident Reports","Patch Release Notes","Performance Reports","Updated Documentation","Refactoring Logs","Security Audit Results","Roadmap Updates"]
+  }
+];
+
+let activePhase = null;
+
+function expandPhase(index, el) {
+  const panel = document.getElementById('detail-panel');
+  const data = phaseDetails[index];
+
+  // Toggle off if same
+  if (activePhase === index) {
+    panel.classList.remove('active');
+    activePhase = null;
+    document.querySelectorAll('.phase-card').forEach(c => c.style.background = '');
+    return;
+  }
+
+  activePhase = index;
+  document.querySelectorAll('.phase-card').forEach(c => c.style.background = '');
+  el.style.background = '#1a2235';
+
+  panel.innerHTML = `
+    <div style="display:flex; align-items:center; gap:12px; margin-bottom:24px;">
+      <div style="width:4px; height:32px; background:${data.color}; border-radius:2px;"></div>
+      <h3 style="font-size:20px; font-weight:700; color:#f8fafc;">${data.title}</h3>
+    </div>
+    <div class="detail-grid">
+      <div class="detail-list">
+        <h4>Key Activities</h4>
+        <ul>${data.activities.map(a => `<li>${a}</li>`).join('')}</ul>
+      </div>
+      <div class="detail-list">
+        <h4>Deliverables</h4>
+        <ul>${data.deliverables.map(d => `<li>${d}</li>`).join('')}</ul>
+      </div>
+    </div>
+  `;
+  panel.classList.add('active');
+  panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function togglePhase(index) {
+  const cards = document.querySelectorAll('.phase-card');
+  if (cards[index]) cards[index].click();
+}
+
+function showTab(name) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+
+</body>
+</html>
